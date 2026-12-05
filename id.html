@@ -9,6 +9,7 @@
 h1{font-size:21px;margin:6px 0 2px}.mu{color:var(--mu);font-size:14px}.id{font-size:12px;letter-spacing:.5px;margin:10px 0;color:var(--mu)}
 .r{margin:6px 0;font-size:15px}.b{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
 .b.s{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+.rw{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:9px 0;border-bottom:1px solid rgba(21,101,255,.14);font-size:15px}.lb{color:var(--mu);font-size:13px;font-weight:700}.rw a{color:var(--ac);font-weight:700;text-decoration:none;word-break:break-all;text-align:right}.rw span+span{font-weight:700;text-align:right}
 </style></head><body><div class="c" id="c"><div class="lg">TÕÕLé ID</div><p class="mu">Chargement…</p></div>
 <script>
 var URL_='https://jbjeqxubpqqypysfsubd.supabase.co',KEY='sb_publishable_bYKnve2bIrsZu1XG_g-syw_8CnA8qPR',SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
@@ -20,15 +21,21 @@ if(!t||!/^[0-9a-f]{32}$/.test(t))bad('Lien invalide.');
 else{var h={'Content-Type':'application/json',apikey:KEY};if(KEY.indexOf('eyJ')===0)h.Authorization='Bearer '+KEY;
 fetch(URL_+'/rest/v1/rpc/toole_id_public',{method:'POST',headers:h,body:JSON.stringify({p_token:t})}).then(function(r){return r.json()}).then(function(d){
 if(!d||d.code||!d.id_number)return bad('Ce TÕÕLé ID est introuvable ou suspendu.');
+function hr(k,v){v=String(v||'').trim();if(k==='tel'){var t=v.replace(/[^+0-9]/g,'');return t.length>=6?'tel:'+t:null}
+if(k==='mail')return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'mailto:'+v:null;
+if(/^https?:\/\/\S+$/i.test(v))return v;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v))return'https://'+v;return null}
+function rw(l,t,h){if(!t)return'';return'<div class="rw"><span class="lb">'+esc(l)+'</span>'+(h?'<a href="'+esc(h)+'">'+esc(t)+'</a>':'<span>'+esc(t)+'</span>')+'</div>'}
 var nm=real(d.name)||d.pseudo||'Utilisateur',ini=nm.trim().slice(0,2).toUpperCase(),badge=d.certified?' ✓ certifié':(d.verified?' ✓ vérifié':'');
+var ph=d.phones&&d.phones.length?d.phones:(d.phone?[{l:'Mobile',v:d.phone}]:[]),em=d.emails&&d.emails.length?d.emails:(d.email?[{l:'E-mail',v:d.email}]:[]),li=d.link_list||[];
 var h2='<div class="lg">TÕÕLé ID</div><div class="av">'+esc(ini)+'</div><h1>'+esc(nm)+esc(badge)+'</h1>'+(d.pseudo&&real(d.name)?'<div class="mu">@'+esc(d.pseudo)+'</div>':'')+'<div class="id">'+esc(d.id_number)+'</div>';
+if(d.job||d.company)h2+='<div class="r" style="color:var(--ac);font-weight:700">'+esc([d.job,d.company].filter(Boolean).join(' · '))+'</div>';
 if(d.bio)h2+='<div class="r">'+esc(d.bio)+'</div>';
-if(d.job||d.company)h2+='<div class="r mu">'+esc([d.job,d.company].filter(Boolean).join(' · '))+'</div>';
-if(d.phone)h2+='<div class="r">📞 '+esc(d.phone)+'</div>';
-if(d.email)h2+='<div class="r">✉️ '+esc(d.email)+'</div>';
+h2+='<div style="margin-top:10px">'+ph.map(function(z){return rw(z.l||'Tél',z.v,hr('tel',z.v))}).join('')+em.map(function(z){return rw('E-mail',z.v,hr('mail',z.v))}).join('')+li.map(function(z){return rw(z.l||'Lien',z.v,hr('url',z.v))}).join('')+rw('Adresse',d.address,null)+'</div>';
 h2+='<button class="b" id="vc">Enregistrer dans mes contacts</button><a class="b s" href="'+SITE+'">Ouvrir TÕÕLé</a>';
 c.innerHTML=h2;
-document.getElementById('vc').onclick=function(){var v='BEGIN:VCARD\nVERSION:3.0\nFN:'+nm+'\n'+(d.phone?'TEL:'+d.phone+'\n':'')+(d.email?'EMAIL:'+d.email+'\n':'')+(d.company?'ORG:'+d.company+'\n':'')+(d.job?'TITLE:'+d.job+'\n':'')+'NOTE:'+d.id_number+' (TÕÕLé)\nEND:VCARD';
+document.getElementById('vc').onclick=function(){var v='BEGIN:VCARD\nVERSION:3.0\nFN:'+nm+'\n';
+ph.forEach(function(z){v+='TEL;TYPE=CELL:'+z.v+'\n'});em.forEach(function(z){v+='EMAIL:'+z.v+'\n'});li.forEach(function(z){var u=hr('url',z.v);if(u)v+='URL:'+u+'\n'});
+if(d.address)v+='ADR:;;'+d.address+';;;;\n';if(d.company)v+='ORG:'+d.company+'\n';if(d.job)v+='TITLE:'+d.job+'\n';v+='NOTE:'+d.id_number+' (TÕÕLé)\nEND:VCARD';
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'text/vcard'}));a.download=nm.replace(/\W+/g,'_')+'.vcf';document.body.appendChild(a);a.click();a.remove()}
 }).catch(function(){bad('Connexion impossible.')})}
 </script></body></html>
