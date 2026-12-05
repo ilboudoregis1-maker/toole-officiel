@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>TÕÕLé ID</title>
+<style>
+:root{--bg:#eef4ff;--card:#fff;--tx:#0a2a66;--mu:#5b6b85;--ac:#1565FF}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1530;--card:#13224a;--tx:#eaf1ff;--mu:#9fb2d6}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif}
+.c{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(21,101,255,.18)}
+.lg{font-weight:800;color:var(--ac);letter-spacing:1px}.av{width:88px;height:88px;border-radius:50%;background:var(--ac);color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:14px auto 8px}
+h1{font-size:21px;margin:6px 0 2px}.mu{color:var(--mu);font-size:14px}.id{font-size:12px;letter-spacing:.5px;margin:10px 0;color:var(--mu)}
+.r{margin:6px 0;font-size:15px}.b{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.b.s{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+</style></head><body><div class="c" id="c"><div class="lg">TÕÕLé ID</div><p class="mu">Chargement…</p></div>
+<script>
+var URL_='https://jbjeqxubpqqypysfsubd.supabase.co',KEY='sb_publishable_bYKnve2bIrsZu1XG_g-syw_8CnA8qPR',SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var c=document.getElementById('c'),t=new URLSearchParams(location.search).get('t');
+function bad(m){c.innerHTML='<div class="lg">TÕÕLé ID</div><p class="mu">'+m+'</p>'}
+if(!t||!/^[0-9a-f]{32}$/.test(t))bad('Lien invalide.');
+else{var h={'Content-Type':'application/json',apikey:KEY};if(KEY.indexOf('eyJ')===0)h.Authorization='Bearer '+KEY;
+fetch(URL_+'/rest/v1/rpc/toole_id_public',{method:'POST',headers:h,body:JSON.stringify({p_token:t})}).then(function(r){return r.json()}).then(function(d){
+if(!d||d.code||!d.id_number)return bad('Ce TÕÕLé ID est introuvable ou suspendu.');
+var nm=d.name||d.pseudo||'Utilisateur',ini=nm.trim().slice(0,2).toUpperCase(),badge=d.certified?' ✓ certifié':(d.verified?' ✓ vérifié':'');
+var h2='<div class="lg">TÕÕLé ID</div><div class="av">'+esc(ini)+'</div><h1>'+esc(nm)+esc(badge)+'</h1>'+(d.pseudo?'<div class="mu">@'+esc(d.pseudo)+'</div>':'')+'<div class="id">'+esc(d.id_number)+'</div>';
+if(d.bio)h2+='<div class="r">'+esc(d.bio)+'</div>';
+if(d.job||d.company)h2+='<div class="r mu">'+esc([d.job,d.company].filter(Boolean).join(' · '))+'</div>';
+if(d.phone)h2+='<div class="r">📞 '+esc(d.phone)+'</div>';
+if(d.email)h2+='<div class="r">✉️ '+esc(d.email)+'</div>';
+h2+='<button class="b" id="vc">Enregistrer dans mes contacts</button><a class="b s" href="'+SITE+'">Ouvrir TÕÕLé</a>';
+c.innerHTML=h2;
+document.getElementById('vc').onclick=function(){var v='BEGIN:VCARD\nVERSION:3.0\nFN:'+nm+'\n'+(d.phone?'TEL:'+d.phone+'\n':'')+(d.email?'EMAIL:'+d.email+'\n':'')+(d.company?'ORG:'+d.company+'\n':'')+(d.job?'TITLE:'+d.job+'\n':'')+'NOTE:'+d.id_number+' (TÕÕLé)\nEND:VCARD';
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'text/vcard'}));a.download=nm.replace(/\W+/g,'_')+'.vcf';document.body.appendChild(a);a.click();a.remove()}
+}).catch(function(){bad('Connexion impossible.')})}
+</script></body></html>
