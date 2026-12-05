@@ -13,14 +13,15 @@ h1{font-size:21px;margin:6px 0 2px}.mu{color:var(--mu);font-size:14px}.id{font-s
 <script>
 var URL_='https://jbjeqxubpqqypysfsubd.supabase.co',KEY='sb_publishable_bYKnve2bIrsZu1XG_g-syw_8CnA8qPR',SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function real(n){return n&&!/^(joueur|player|utilisateur)$/i.test(String(n).trim())?n:null}
 var c=document.getElementById('c'),t=new URLSearchParams(location.search).get('t');
 function bad(m){c.innerHTML='<div class="lg">TÕÕLé ID</div><p class="mu">'+m+'</p>'}
 if(!t||!/^[0-9a-f]{32}$/.test(t))bad('Lien invalide.');
 else{var h={'Content-Type':'application/json',apikey:KEY};if(KEY.indexOf('eyJ')===0)h.Authorization='Bearer '+KEY;
 fetch(URL_+'/rest/v1/rpc/toole_id_public',{method:'POST',headers:h,body:JSON.stringify({p_token:t})}).then(function(r){return r.json()}).then(function(d){
 if(!d||d.code||!d.id_number)return bad('Ce TÕÕLé ID est introuvable ou suspendu.');
-var nm=d.name||d.pseudo||'Utilisateur',ini=nm.trim().slice(0,2).toUpperCase(),badge=d.certified?' ✓ certifié':(d.verified?' ✓ vérifié':'');
-var h2='<div class="lg">TÕÕLé ID</div><div class="av">'+esc(ini)+'</div><h1>'+esc(nm)+esc(badge)+'</h1>'+(d.pseudo?'<div class="mu">@'+esc(d.pseudo)+'</div>':'')+'<div class="id">'+esc(d.id_number)+'</div>';
+var nm=real(d.name)||d.pseudo||'Utilisateur',ini=nm.trim().slice(0,2).toUpperCase(),badge=d.certified?' ✓ certifié':(d.verified?' ✓ vérifié':'');
+var h2='<div class="lg">TÕÕLé ID</div><div class="av">'+esc(ini)+'</div><h1>'+esc(nm)+esc(badge)+'</h1>'+(d.pseudo&&real(d.name)?'<div class="mu">@'+esc(d.pseudo)+'</div>':'')+'<div class="id">'+esc(d.id_number)+'</div>';
 if(d.bio)h2+='<div class="r">'+esc(d.bio)+'</div>';
 if(d.job||d.company)h2+='<div class="r mu">'+esc([d.job,d.company].filter(Boolean).join(' · '))+'</div>';
 if(d.phone)h2+='<div class="r">📞 '+esc(d.phone)+'</div>';
