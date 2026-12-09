@@ -82,6 +82,13 @@ o+=body||'<div class="sec"><div class="bio" style="text-align:center;color:var(-
 if(!inApp)o+='<a class="open" href="'+SITE+'">Ouvrir TÕÕLé</a>';
 o+='<div class="ft">TÕÕLé ID · Mon identité, un scan suffit</div>';
 c.innerHTML=o;
+fetch(URL_+'/rest/v1/rpc/toole_id_photo',{method:'POST',headers:h,body:JSON.stringify({p_token:t})}).then(function(r){return r.json()}).then(function(p){
+if(typeof p!=='string'||!p)return;
+var u=/^https?:/i.test(p)?p:URL_+'/storage/v1/object/public/avatars/'+p.replace(/^\/+/,'');
+var av=document.querySelector('.av');if(!av)return;
+var im=document.createElement('img');im.alt='';
+im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+im.onload=function(){av.textContent='';av.appendChild(im)};im.src=u}).catch(function(){});
 var vb=document.getElementById('vc');if(vb)vb.onclick=function(){var v='BEGIN:VCARD\nVERSION:3.0\nFN:'+nm+'\n';
 ph.forEach(function(z){v+='TEL;TYPE=CELL:'+z.v+'\n'});em.forEach(function(z){v+='EMAIL:'+z.v+'\n'});li.forEach(function(z){var u=hr('url',z.v);if(u)v+='URL:'+u+'\n'});
 if(d.address)v+='ADR:;;'+d.address+';;;;\n';if(d.company)v+='ORG:'+d.company+'\n';if(d.job)v+='TITLE:'+d.job+'\n';v+='NOTE:'+d.id_number+' (TÕÕLé)\nEND:VCARD';
